@@ -1,0 +1,73 @@
+// ضع هذا الكود في Activity جديدة اسمها HomeActivity
+// أضف WebView إلى الواجهة واجعل اسمه webView1
+// غيّر اسم webView1 إذا كان اسم العنصر عندك مختلفاً.
+
+import android.os.Bundle;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import androidx.appcompat.app.AppCompatActivity;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import org.json.JSONObject;
+
+public class HomeActivity extends AppCompatActivity {
+
+    private WebView webView1;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        // اربط webView1 بالعنصر الموجود في واجهتك بالطريقة المعتادة في Sketchware.
+        // إذا كان Sketchware ينشئ setContentView و findViewById تلقائياً،
+        // اتركهما كما ولّدهما Sketchware ولا تكررهما.
+
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+
+        // حماية: لا تفتح الرئيسية إذا لم يوجد مستخدم مسجل.
+        if (user == null) {
+            finish();
+            return;
+        }
+
+        webView1.getSettings().setJavaScriptEnabled(true);
+        webView1.getSettings().setDomStorageEnabled(true);
+        webView1.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+
+                try {
+                    JSONObject student = new JSONObject();
+                    student.put("uid", user.getUid());
+                    student.put("email", user.getEmail() == null ? "" : user.getEmail());
+                    student.put("displayName", user.getDisplayName() == null ? "" : user.getDisplayName());
+
+                    String js = "window.Madrasti && window.Madrasti.setStudent("
+                            + student.toString() + ");";
+                    webView1.evaluateJavascript(js, null);
+
+                } catch (Exception e) {
+                    // يمكن تسجيل الخطأ في Log أثناء التطوير.
+                }
+            }
+        });
+
+        webView1.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override
+    public void onBackPressed() {
+        // اترك الرجوع الافتراضي أو أضف منطق الرجوع داخل صفحات WebView لاحقاً.
+        super.onBackPressed();
+    }
+}
+
+/*
+مهم:
+1) لا تنشئ FirebaseAuth جديداً في HTML؛ الجلسة الحالية محفوظة في Android.
+2) أضف HomeActivity إلى المشروع من Sketchware Pro.
+3) اربط webView1 بالـ WebView الموجود في واجهة HomeActivity.
+4) لا تستخدم هذا الكود كملف Java كامل إذا كان Sketchware يولّد هيكل Activity تلقائياً.
+   خذ الإعدادات وWebViewClient وloadUrl وضعها في أماكنها داخل Activity المولّدة.
+*/

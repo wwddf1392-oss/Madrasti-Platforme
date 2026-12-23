@@ -1,0 +1,53 @@
+مدرستي — ربط الصفحة الرئيسية مع Firebase Authentication
+
+المشروع:
+- package: com.madrasti.app
+- Firebase project: madrasti-3c481
+- Firebase Auth يعمل مسبقاً في صفحات تسجيل الدخول وإنشاء الحساب.
+- Realtime Database موجودة في المشروع.
+
+الملفات:
+- index.html / style.css / app.js
+- assets/madrasti-logo.png
+- assets/school-hero-bg.png
+- HomeActivity_Integration.java.txt
+
+أولاً: انسخ ملفات الويب
+1. فك ضغط Madrasti_Web_Firebase_Bridge.zip.
+2. انسخ index.html وstyle.css وapp.js إلى app/src/main/assets/ داخل مشروع Android (مجلد assets في Sketchware).
+3. انسخ مجلد الصور assets/ إلى نفس مجلد Android assets وادمج الملفات، ولا تستبدل صورك الأخرى.
+
+ثانياً: أنشئ شاشة الرئيسية
+1. أضف Activity جديدة في Sketchware Pro باسم HomeActivity.
+2. ضع WebView يملأ الشاشة وسمّه webView1.
+3. فعّل JavaScript وDOM Storage.
+4. راجع ملف HomeActivity_Integration.java.txt وطبّق إعداداته داخل Activity المولّدة.
+5. تأكد أن الصفحة تفتح من:
+   file:///android_asset/index.html
+
+ثالثاً: الانتقال بعد نجاح تسجيل الدخول
+داخل حدث نجاح Firebase Authentication في صفحة تسجيل الدخول، وبعد نجاح تسجيل الدخول فقط، أضف:
+Intent i = new Intent(getApplicationContext(), HomeActivity.class);
+startActivity(i);
+finish();
+
+رابعاً: الانتقال بعد نجاح إنشاء الحساب
+داخل حدث نجاح إنشاء الحساب، وبعد نجاح createUserWithEmailAndPassword فقط، أضف نفس الانتقال أعلاه إلى HomeActivity.
+لا تضع الانتقال قبل اكتمال نجاح Firebase.
+
+ما الذي يعمل في هذه النسخة؟
+- تعرض الصفحة الرئيسية.
+- تستقبل اسم المستخدم والبريد ومعرّف Firebase UID من Firebase Authentication عبر Android.
+- لا تطلب تسجيل دخول ثانٍ.
+- الأقسام والتنقل الداخلي تعمل كواجهات أولية.
+
+ما الذي لم نربطه بعد؟
+- معلومات الصف والمرحلة والتخصص.
+- الدرجات والواجبات والغيابات والملازم والتنبيهات والدردشة من Realtime Database.
+سبب ذلك: نحتاج معرفة مسار البيانات وأسماء الحقول المستخدمة فعلياً في قاعدة بياناتك قبل كتابة استعلامات صحيحة. لا نفترض مساراً مثل users/uid حتى لا نقرأ من مكان خاطئ.
+
+ملاحظات أمان:
+- لا تضع كلمة مرور Firebase في JavaScript أو HTML.
+- لا تمرر كلمة المرور إلى WebView.
+- اجعل WebView يفتح ملفات التطبيق المحلية الموثوقة فقط.
+- لا تفتح روابط خارجية غير موثوقة داخل WebView.
